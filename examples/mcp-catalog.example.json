@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "arch_project_roots": [
+    "~/Projects/ReverseEngineer",
+    "~/Projects/Security"
+  ],
+  "windows_project_roots": [
+    "C:\\Users\\you\\Projects\\ReverseEngineer",
+    "C:\\Users\\you\\Projects\\Security"
+  ],
+  "profiles": {
+    "unreal": ["unreal"],
+    "unity": ["unity"],
+    "roblox": ["Roblox_Studio"],
+    "blender3d": ["blender", "tripo"],
+    "mobile": ["mobile-mcp"],
+    "re": ["rea", "ghidra", "ida"],
+    "creative": ["scenario", "magnific"]
+  },
+  "servers": {
+    "skillgate": {
+      "arch": {
+        "command": "uv",
+        "args": ["run", "--directory", "/path/to/skillgate", "skillgate", "serve"]
+      },
+      "windows": {
+        "command": "uv",
+        "args": ["run", "--directory", "C:\\path\\to\\skillgate", "skillgate", "serve"]
+      }
+    },
+    "shadcn": {
+      "arch": { "command": "npx", "args": ["-y", "shadcn@latest", "mcp"] },
+      "windows": { "command": "npx", "args": ["-y", "shadcn@latest", "mcp"] }
+    },
+    "unreal": {
+      "windows_project": { "command": "unrealmcp" }
+    },
+    "Roblox_Studio": {
+      "windows_project": { "command": "cmd.exe", "args": ["/c", "mcp.bat"] }
+    },
+    "blender": {
+      "windows_project": { "command": "uvx", "args": ["mcp-for-blender"] }
+    },
+    "rea": {
+      "arch_project": { "command": "npx", "args": ["-y", "rea-agents@latest", "mcp"] },
+      "windows_project": { "command": "npx", "args": ["-y", "rea-agents@latest", "mcp"] }
+    },
+    "ghidra": {
+      "arch_project": { "command": "uvx", "args": ["bridge-mcp-ghidra", "--transport", "stdio"] },
+      "windows_project": { "command": "uvx", "args": ["bridge-mcp-ghidra", "--transport", "stdio"] }
+    }
+  }
+}

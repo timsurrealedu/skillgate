@@ -57,6 +57,33 @@ Point your harness (`codex`, `claude`, `antigravity`, `kiro`, `reasonix`, `zed`,
 
 And copy `skill/skillgate/SKILL.md` into your active skills folder.
 
+## Automatic Engine & Domain MCP Profiles
+
+Keep your global harness configs lean (only core everyday MCPs + `skillgate`) and put heavy engine, 3D, mobile, and reverse-engineering MCPs under `windows_project` / `arch_project` with a `"profiles"` map (see [`examples/mcp-catalog.example.json`](examples/mcp-catalog.example.json)).
+
+### Detection Precedence (`cwd` + Running Editor Fallback)
+
+When `search_capabilities`, `list_mcp_tools`, `call_mcp_tool`, or `gateway_status` runs with `cwd`:
+
+1. **RE / Security roots** (`arch_project_roots` / `windows_project_roots`) → `re` profile (`rea`, `ghidra`, `ida`) — overrides nested game assets.
+2. **Unity** (`ProjectSettings/ProjectVersion.txt`) → `unity` *(exclusive of Unreal/Roblox)*.
+3. **Roblox** (`default.project.json`, `*.rbxl*`, or `Roblox/`) → `roblox` (`Roblox_Studio`, *exclusive of Unreal/Unity*).
+4. **Unreal** (`*.uproject`) → `unreal` (`unreal`, *exclusive of Roblox/Unity*).
+5. **Additive domain markers:** `*.blend` → `blender3d` (`blender`, `tripo`); `AndroidManifest.xml` / `capacitor.config.*` → `mobile` (`mobile-mcp`).
+6. **Windows running-editor fallback** *(when `cwd` has no engine marker):* checks running processes (`UnrealEditor.exe`, `Unity.exe`, `RobloxStudioBeta.exe`, `blender.exe`) to auto-enable the active editor.
+
+### Cross-Harness Project-Scope Support
+
+| Harness | Native Project MCP Files | Auto-Scoped via `skillgate` (`cwd`) |
+| :--- | :---: | :---: |
+| **Claude Code** | `.mcp.json` | ✅ |
+| **Codex CLI** | `.codex/config.toml` | ✅ |
+| **Zed** | `.zed/settings.json` | ✅ |
+| **Kiro** | `.mcp.json` | ✅ |
+| **Antigravity (AGY)** | Global-only | ✅ |
+| **DSH** | Global-only | ✅ |
+| **Reasonix** | Global-only | ✅ |
+
 ## Agent Rules (Installing New Skills & MCPs)
 
 Add a short routing block to your harness instruction files (`GEMINI.md`, `CLAUDE.md`, `AGENTS.md`) so agents never bypass `skillgate` with `-g` or pollute global MCP configs:
