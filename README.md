@@ -26,6 +26,9 @@ uv run skillgate init --archwindows /path/to/ArchWindows
 # Build SQLite FTS5 skill index
 uv run skillgate index
 
+# Safely install a new skill (stages without -g, copies to skills-optional/, updates INDEX.md, reindexes)
+uv run skillgate install owner/repo --skill my-new-skill
+
 # Inspect resolved global + project MCP scope for any directory
 uv run skillgate status --cwd /path/to/project
 

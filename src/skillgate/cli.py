@@ -10,6 +10,7 @@ import sys
 from .config import GatewayConfig, SkillDirSpec, default_config_path, load_config, save_config
 from .evals import run_eval
 from .index import SkillGateIndex
+from .installer import install_skills
 from .proxy import McpProxyPool
 from .scope import resolve_mcp_scope
 from .server import create_server
@@ -114,6 +115,20 @@ def _cmd_eval(cfg: GatewayConfig, args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_install(cfg: GatewayConfig, args: argparse.Namespace) -> int:
+    result = install_skills(
+        cfg,
+        source=args.source,
+        skills=args.skill,
+        full_depth=args.full_depth,
+        target=args.target,
+        force=args.force,
+        update_toggle_index=not args.no_toggle_index,
+    )
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="skillgate", description="Cross-harness unified Skill + MCP lazy gateway")
     parser.add_argument("--config", help="Optional path to skillgate config.json")
@@ -147,6 +162,14 @@ def main(argv: list[str] | None = None) -> int:
     p_eval = sub.add_parser("eval", help="Run trigger-recall benchmark")
     p_eval.add_argument("--dataset", default=None)
 
+    p_install = sub.add_parser("install", help="Safely stage and install skills into configured skill_dirs")
+    p_install.add_argument("source", help="Package, repo, or URL passed to `npx skills add`")
+    p_install.add_argument("--skill", nargs="+", default=None, help="Specific skill names to install")
+    p_install.add_argument("--full-depth", action="store_true", help="Pass --full-depth to skills CLI")
+    p_install.add_argument("--target", choices=("optional", "active"), default="optional")
+    p_install.add_argument("--force", action="store_true", help="Overwrite existing skills in place")
+    p_install.add_argument("--no-toggle-index", action="store_true", help="Skip running skills_toggle.py index")
+
     args = parser.parse_args(argv)
     if args.command == "init":
         return _cmd_init(args)
@@ -167,6 +190,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_probe_async(cfg, args.server, args.cwd))
     if args.command == "eval":
         return _cmd_eval(cfg, args)
+    if args.command == "install":
+        return _cmd_install(cfg, args)
     return 1
 
 
