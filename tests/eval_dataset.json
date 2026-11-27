@@ -1,0 +1,102 @@
+[
+  {
+    "prompt": "Why is this Supabase Postgres query returning empty rows when RLS is enabled?",
+    "expected": ["supabase", "supabase-postgres-best-practices"]
+  },
+  {
+    "prompt": "Design a Prisma schema and run findMany with nested relations",
+    "expected": ["prisma-client-api", "prisma-database-setup"]
+  },
+  {
+    "prompt": "Add a Drizzle ORM migration for our SQLite schema",
+    "expected": ["drizzle-orm-patterns"]
+  },
+  {
+    "prompt": "Build a streaming Server-Sent Events endpoint in FastAPI with Pydantic models",
+    "expected": ["fastapi"]
+  },
+  {
+    "prompt": "Fix Tauri v2 IPC invoke capability permissions in Rust",
+    "expected": ["tauri-v2"]
+  },
+  {
+    "prompt": "Refactor Rust error handling with Result and idiomatic borrowing",
+    "expected": ["rust-best-practices"]
+  },
+  {
+    "prompt": "Stop making generic AI UI slop and redesign this dashboard with better visual taste",
+    "expected": ["ui-taste", "impeccable"]
+  },
+  {
+    "prompt": "Run a UX critique and typography polish pass on this React form",
+    "expected": ["impeccable"]
+  },
+  {
+    "prompt": "Pick a color palette, font pairing, and chart style for a new SaaS dashboard",
+    "expected": ["ui-ux-pro-max"]
+  },
+  {
+    "prompt": "Add a shadcn dialog component and fix Tailwind styling",
+    "expected": ["shadcn", "ui-styling"]
+  },
+  {
+    "prompt": "Migrate our components from Radix UI primitives to Base UI",
+    "expected": ["migrate-radix-to-base"]
+  },
+  {
+    "prompt": "Audit our Next.js bundle size and React re-render performance",
+    "expected": ["vercel-react-best-practices"]
+  },
+  {
+    "prompt": "Fix flaky Playwright E2E tests using Page Object Model",
+    "expected": ["playwright-best-practices", "e2e-testing"]
+  },
+  {
+    "prompt": "Run a Semgrep SAST scan over this codebase for security vulnerabilities",
+    "expected": ["semgrep"]
+  },
+  {
+    "prompt": "Threat model the trust boundaries and STRIDE abuse paths for our auth flow",
+    "expected": ["security-threat-model"]
+  },
+  {
+    "prompt": "Review this PR diff for security regressions and blast radius",
+    "expected": ["differential-review"]
+  },
+  {
+    "prompt": "Fine-tune Qwen 7B with QLoRA in 4-bit on Google Colab using Unsloth",
+    "expected": ["unsloth", "colab-operator"]
+  },
+  {
+    "prompt": "Estimate how much GPU VRAM this Hugging Face model needs before downloading it",
+    "expected": ["hf-mem"]
+  },
+  {
+    "prompt": "Convert and quantize my fine-tuned LLM checkpoint to GGUF for llama.cpp",
+    "expected": ["gguf-quantization", "llama-cpp"]
+  },
+  {
+    "prompt": "Evaluate my fine-tuned LLM on MMLU and GSM8K benchmarks",
+    "expected": ["evaluating-llms-harness"]
+  },
+  {
+    "prompt": "Listen to this video audio mix and check if the SFX syncs and hits -16 LUFS",
+    "expected": ["earshot"]
+  },
+  {
+    "prompt": "Render 3D motion graphics video compositions with Bevy in raea",
+    "expected": ["raea", "raea-bevy"]
+  },
+  {
+    "prompt": "Decompile this stripped binary and reverse engineer the protocol",
+    "expected": ["reverse-engineer-anything", "reverse-engineering"]
+  },
+  {
+    "prompt": "Interview me to sharpen this feature design and record ADRs and a glossary",
+    "expected": ["grill-with-docs"]
+  },
+  {
+    "prompt": "Build a new Python FastMCP server with Pydantic input validation",
+    "expected": ["mcp-builder"]
+  }
+]
