@@ -508,7 +508,7 @@ class SkillGateIndex:
             if sub_dir.is_dir():
                 for child in sorted(sub_dir.rglob("*")):
                     if child.is_file():
-                        resources.append(str(child.relative_to(base_dir)))
+                        resources.append(child.relative_to(base_dir).as_posix())
 
         result: dict[str, Any] = {
             "name": row["name"],

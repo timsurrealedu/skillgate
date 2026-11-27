@@ -1,4 +1,5 @@
 """Integration test for McpProxyPool against a real stdio FastMCP child server."""
+import json
 from pathlib import Path
 import sys
 
@@ -35,7 +36,16 @@ async def test_lazy_stdio_proxy_list_cache_and_call(tmp_path: Path):
     proj_dir = tmp_path / "proj"
     proj_dir.mkdir()
     (proj_dir / ".mcp.json").write_text(
-        f'{{"mcpServers": {{"dummy_math": {{"command": "{sys.executable}", "args": ["{srv_script}"]}}}}}}',
+        json.dumps(
+            {
+                "mcpServers": {
+                    "dummy_math": {
+                        "command": sys.executable,
+                        "args": [str(srv_script)],
+                    }
+                }
+            }
+        ),
         encoding="utf-8",
     )
 
