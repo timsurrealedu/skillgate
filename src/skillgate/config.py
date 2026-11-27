@@ -121,14 +121,39 @@ def load_config(config_path: Path | None = None) -> GatewayConfig:
     return cfg
 
 
-def load_catalog_data(catalog_path: Path | None) -> tuple[dict[str, dict[str, Any]], list[Path]]:
-    """Return raw servers mapping and configured arch_project_roots from mcp-catalog.json."""
+def load_catalog_bundle(
+    catalog_path: Path | None, platform: str | None = None
+) -> tuple[dict[str, dict[str, Any]], list[Path], dict[str, list[str]]]:
+    """Return (servers, project_roots, profiles) from mcp-catalog.json."""
     if not catalog_path or not catalog_path.is_file():
-        return {}, []
+        return {}, [], {}
     data = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
     servers = data.get("servers", {})
-    roots = [Path(str(p)).expanduser() for p in data.get("arch_project_roots", [])]
-    return (servers if isinstance(servers, dict) else {}), roots
+    raw_roots: list[str] = []
+    if platform and isinstance(data.get(f"{platform}_project_roots"), list):
+        raw_roots.extend(str(p) for p in data[f"{platform}_project_roots"])
+    else:
+        for key in ("arch_project_roots", "windows_project_roots"):
+            if isinstance(data.get(key), list):
+                raw_roots.extend(str(p) for p in data[key])
+    roots = [Path(p).expanduser() for p in raw_roots]
+    raw_profiles = data.get("profiles", {})
+    profiles = (
+        {
+            str(k): [str(s) for s in v]
+            for k, v in raw_profiles.items()
+            if isinstance(v, list)
+        }
+        if isinstance(raw_profiles, dict)
+        else {}
+    )
+    return (servers if isinstance(servers, dict) else {}), roots, profiles
+
+
+def load_catalog_data(catalog_path: Path | None) -> tuple[dict[str, dict[str, Any]], list[Path]]:
+    """Return raw servers mapping and configured project_roots from mcp-catalog.json."""
+    servers, roots, _ = load_catalog_bundle(catalog_path)
+    return servers, roots
 
 
 def save_config(cfg: GatewayConfig, config_path: Path | None = None) -> Path:

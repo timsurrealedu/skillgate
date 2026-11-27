@@ -12,7 +12,7 @@ from .evals import run_eval
 from .index import SkillGateIndex
 from .installer import install_skills
 from .proxy import McpProxyPool
-from .scope import resolve_mcp_scope
+from .scope import resolve_mcp_scope, resolve_mcp_scope_detailed
 from .server import create_server
 
 
@@ -63,13 +63,14 @@ def _cmd_load(cfg: GatewayConfig, args: argparse.Namespace) -> int:
 def _cmd_status(cfg: GatewayConfig, args: argparse.Namespace) -> int:
     idx = SkillGateIndex(cfg)
     idx.ensure_skills_fresh()
-    project_root, in_scope = resolve_mcp_scope(cfg, cwd=args.cwd)
+    project_root, detected_profiles, in_scope = resolve_mcp_scope_detailed(cfg, cwd=args.cwd)
     payload = {
         "config": str(default_config_path()),
         "platform": cfg.platform,
         "stats": idx.stats(),
         "cwd": args.cwd,
         "detected_project_root": str(project_root) if project_root else None,
+        "detected_profiles": detected_profiles,
         "in_scope_mcps": {
             n: {"scope": s.scope, "transport": s.transport, "source": s.source}
             for n, s in sorted(in_scope.items())

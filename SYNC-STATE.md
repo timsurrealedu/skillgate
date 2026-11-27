@@ -2,7 +2,7 @@
 
 - **Repo / Remote:** `https://github.com/timsurrealedu/skillgate`
 - **Primary OS:** `Either`
-- **Last Edited On:** `Arch` (`2026-11-27 23:55`)
+- **Last Edited On:** `Arch` (`2026-11-28 00:01`)
 - **Branch:** `main`
 - **Git Status:** `pushed`
-- **Next / Notes:** `Added safe skill & MCP install guidance to SKILL.md and README.md for all AI harnesses.`
+- **Next / Notes:** `Added mutually-exclusive game-engine & domain MCP auto-detection (Unreal, Unity, Roblox, Blender3D, Mobile, RE) from workspace markers and Windows running processes.`

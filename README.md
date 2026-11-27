@@ -5,7 +5,7 @@ Cross-harness unified **Skill + MCP Lazy Gateway** with SQLite FTS5/BM25 routing
 ## Why `skillgate`?
 
 1. **Solves the 500+ skill context-bloat & catalog-truncation problem:** Instead of injecting dozens or hundreds of skill descriptions into every prompt, agents attach one tiny `skillgate` meta-skill + one 5-tool MCP server and dynamically discover and load `SKILL.md` files on demand.
-2. **Fixes project-scoped MCPs for global-only harnesses (Antigravity / AGY, DSH, Reasonix):** Harnesses like Claude Code, Codex CLI, Zed, and Kiro read project-local MCP configs natively, while Antigravity, DSH, and Reasonix only load global MCP configs. `skillgate` resolves project-scoped MCPs from `.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, and catalog `arch_project_roots` using `cwd` (or MCP roots), then lazily connects and proxies tool calls only when needed.
+2. **Fixes project-scoped MCPs for global-only harnesses (Antigravity / AGY, DSH, Reasonix):** Harnesses like Claude Code, Codex CLI, Zed, and Kiro read project-local MCP configs natively, while Antigravity, DSH, and Reasonix only load global MCP configs. `skillgate` resolves project-scoped MCPs from `.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, catalog `arch_project_roots` / `windows_project_roots`, and mutually-exclusive game-engine / domain profiles (`unreal`, `unity`, `roblox`, `blender3d`, `mobile`, `re`) from workspace markers (plus running editor processes on Windows), then lazily connects and proxies tool calls only when needed.
 
 ## MCP Tools Exposed (`skillgate_mcp`)
 

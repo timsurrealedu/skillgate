@@ -17,7 +17,7 @@ from mcp.types import ToolAnnotations
 from .config import GatewayConfig, load_config
 from .index import SkillGateIndex
 from .proxy import McpProxyPool
-from .scope import resolve_mcp_scope
+from .scope import resolve_mcp_scope, resolve_mcp_scope_detailed
 
 
 def _json(data: Any) -> str:
@@ -89,11 +89,12 @@ def create_server(config: GatewayConfig | None = None) -> MCPServer:
         are resolved automatically on Antigravity, DSH, Reasonix, Claude, Codex, Zed, and Kiro.
         """
         effective_cwd = await _resolve_cwd(cwd, ctx)
-        project_root, in_scope = resolve_mcp_scope(cfg, cwd=effective_cwd)
+        project_root, detected_profiles, in_scope = resolve_mcp_scope_detailed(cfg, cwd=effective_cwd)
         out: dict[str, Any] = {
             "query": query,
             "cwd": effective_cwd,
             "detected_project_root": str(project_root) if project_root else None,
+            "detected_profiles": detected_profiles,
             "in_scope_mcps": {
                 name: {"scope": spec.scope, "transport": spec.transport}
                 for name, spec in sorted(in_scope.items())
@@ -214,13 +215,14 @@ def create_server(config: GatewayConfig | None = None) -> MCPServer:
         """Report indexed skill counts, cached MCP tools, warm downstream connections, and resolved cwd scope."""
         effective_cwd = await _resolve_cwd(cwd, ctx)
         index.ensure_skills_fresh()
-        project_root, in_scope = resolve_mcp_scope(cfg, cwd=effective_cwd)
+        project_root, detected_profiles, in_scope = resolve_mcp_scope_detailed(cfg, cwd=effective_cwd)
         return _json(
             {
                 "stats": index.stats(),
                 "platform": cfg.platform,
                 "cwd": effective_cwd,
                 "detected_project_root": str(project_root) if project_root else None,
+                "detected_profiles": detected_profiles,
                 "warm_connections": pool.warm_servers(),
                 "in_scope_mcps": {
                     name: {
