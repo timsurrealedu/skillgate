@@ -57,6 +57,15 @@ Point your harness (`codex`, `claude`, `antigravity`, `kiro`, `reasonix`, `zed`,
 
 And copy `skill/skillgate/SKILL.md` into your active skills folder.
 
+## Agent Rules (Installing New Skills & MCPs)
+
+Add a short routing block to your harness instruction files (`GEMINI.md`, `CLAUDE.md`, `AGENTS.md`) so agents never bypass `skillgate` with `-g` or pollute global MCP configs:
+
+```markdown
+- **New skills:** Never run `npx skills add ... -g`. Use `uv run --directory /path/to/skillgate skillgate install <source> --skill <name...>`.
+- **New MCPs:** Put heavy or repo-specific MCPs in `<project>/.mcp.json` (`skillgate` resolves them automatically via `cwd` across all harnesses including Antigravity, DSH, and Reasonix). Put shared lean MCPs in your global catalog.
+```
+
 ## Testing
 
 ```bash
