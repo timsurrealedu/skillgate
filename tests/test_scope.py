@@ -11,7 +11,11 @@ def test_project_scope_isolation_and_symlink_resolution(tmp_path: Path):
     re_real = tmp_path / "Projects/Games/ReverseEngineer"
     re_real.mkdir(parents=True)
     re_link = tmp_path / "Projects/ReverseEngineer"
-    re_link.symlink_to(re_real)
+    try:
+        re_link.symlink_to(re_real, target_is_directory=True)
+    except OSError:
+        import _winapi
+        _winapi.CreateJunction(str(re_real), str(re_link))
 
     app_dir = tmp_path / "Projects/Apps/Noema/src"
     app_dir.mkdir(parents=True)

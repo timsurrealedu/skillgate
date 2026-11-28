@@ -14,6 +14,7 @@ from .installer import install_skills
 from .proxy import McpProxyPool
 from .scope import resolve_mcp_scope, resolve_mcp_scope_detailed
 from .server import create_server
+from .validator import fix_skill_frontmatter, lint_skills, validate_skill_file
 
 
 def _cmd_init(args: argparse.Namespace) -> int:
@@ -116,6 +117,34 @@ def _cmd_eval(cfg: GatewayConfig, args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_lint(cfg: GatewayConfig, args: argparse.Namespace) -> int:
+    if args.path:
+        target = Path(args.path).expanduser().resolve()
+        if target.is_dir():
+            target = target / "SKILL.md"
+        if not target.is_file():
+            print(f"File not found: {target}", file=sys.stderr)
+            return 1
+        fixed_keys: list[str] = []
+        if args.fix:
+            modified, fixed_keys = fix_skill_frontmatter(target)
+            if modified:
+                print(f"Fixed duplicate keys in {target}: {fixed_keys}", file=sys.stderr)
+        errs, _ = validate_skill_file(target)
+        report = {
+            "file": str(target),
+            "valid": len(errs) == 0,
+            "fixed_keys": fixed_keys,
+            "issues": [e.to_dict() for e in errs],
+        }
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if len(errs) == 0 else 1
+
+    report = lint_skills(cfg, fix=args.fix)
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0 if report["invalid"] == 0 else 1
+
+
 def _cmd_install(cfg: GatewayConfig, args: argparse.Namespace) -> int:
     result = install_skills(
         cfg,
@@ -163,6 +192,10 @@ def main(argv: list[str] | None = None) -> int:
     p_eval = sub.add_parser("eval", help="Run trigger-recall benchmark")
     p_eval.add_argument("--dataset", default=None)
 
+    p_lint = sub.add_parser("lint", help="Lint and validate skill YAML frontmatter across skill directories")
+    p_lint.add_argument("--fix", action="store_true", help="Auto-fix duplicate keys in frontmatter")
+    p_lint.add_argument("--path", help="Optional path to a specific skill directory or SKILL.md")
+
     p_install = sub.add_parser("install", help="Safely stage and install skills into configured skill_dirs")
     p_install.add_argument("source", help="Package, repo, or URL passed to `npx skills add`")
     p_install.add_argument("--skill", nargs="+", default=None, help="Specific skill names to install")
@@ -193,6 +226,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_eval(cfg, args)
     if args.command == "install":
         return _cmd_install(cfg, args)
+    if args.command == "lint":
+        return _cmd_lint(cfg, args)
     return 1
 
 

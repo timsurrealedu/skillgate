@@ -6,6 +6,7 @@ Cross-harness unified **Skill + MCP Lazy Gateway** with SQLite FTS5/BM25 routing
 
 1. **Solves the 500+ skill context-bloat & catalog-truncation problem:** Instead of injecting dozens or hundreds of skill descriptions into every prompt, agents attach one tiny `skillgate` meta-skill + one 5-tool MCP server and dynamically discover and load `SKILL.md` files on demand.
 2. **Fixes project-scoped MCPs for global-only harnesses (Antigravity / AGY, DSH, Reasonix):** Harnesses like Claude Code, Codex CLI, Zed, and Kiro read project-local MCP configs natively, while Antigravity, DSH, and Reasonix only load global MCP configs. `skillgate` resolves project-scoped MCPs from `.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, catalog `arch_project_roots` / `windows_project_roots`, and mutually-exclusive game-engine / domain profiles (`unreal`, `unity`, `roblox`, `blender3d`, `mobile`, `re`) from workspace markers (plus running editor processes on Windows), then lazily connects and proxies tool calls only when needed.
+3. **Guards against corrupt skill frontmatter breaking agent harnesses:** Antigravity and strict Go `yaml.v3` unmarshalers reject customizations when `SKILL.md` frontmatter contains duplicate mapping keys or invalid YAML syntax. `skillgate` strictly validates and auto-fixes duplicate keys during `skillgate install` and via `skillgate lint --fix` so broken skills never break your agent environments.
 
 ## MCP Tools Exposed (`skillgate_mcp`)
 
@@ -26,7 +27,13 @@ uv run skillgate init --archwindows /path/to/ArchWindows
 # Build SQLite FTS5 skill index
 uv run skillgate index
 
-# Safely install a new skill (stages without -g, copies to skills-optional/, updates INDEX.md, reindexes)
+# Lint and validate skill YAML frontmatter across all skill directories (detects duplicate keys)
+uv run skillgate lint
+
+# Auto-fix duplicate keys in frontmatter
+uv run skillgate lint --fix
+
+# Safely install a new skill (stages without -g, validates frontmatter, copies to skills-optional/, updates INDEX.md, reindexes)
 uv run skillgate install owner/repo --skill my-new-skill
 
 # Inspect resolved global + project MCP scope for any directory

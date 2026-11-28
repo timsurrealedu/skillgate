@@ -11,6 +11,7 @@ from typing import Any, Callable, Sequence
 
 from .config import GatewayConfig
 from .index import SkillGateIndex
+from .validator import fix_skill_frontmatter, validate_skill_file
 
 
 def resolve_target_dir(cfg: GatewayConfig, target: str) -> Path:
@@ -77,6 +78,17 @@ def install_skills(
 
         for src in staged_dirs:
             name = src.name
+            skill_md = src / "SKILL.md"
+            if skill_md.is_file():
+                fix_skill_frontmatter(skill_md)
+                val_errs, _ = validate_skill_file(skill_md)
+                fatal = [e for e in val_errs if e.kind in ("yaml_syntax", "missing_field", "duplicate_key")]
+                if fatal:
+                    raise RuntimeError(
+                        f"Staged skill {name!r} failed validation: "
+                        + "; ".join(e.message for e in fatal)
+                    )
+
             existing = _find_existing(cfg, name)
             if existing is not None:
                 ex_status, ex_path = existing

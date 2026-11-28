@@ -2,10 +2,17 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
-.pytest_cache/
+.pytest_cache*/
+.pytest_temp*/
 dist/
 build/
 *.db
 *.db-shm
 *.db-wal
 .DS_Store
+
+# Syncthing temp & conflict files
+~syncthing~*
+*.tmp
+.stversions/
+.stfolder/
