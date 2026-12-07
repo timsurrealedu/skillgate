@@ -36,6 +36,7 @@ DOMAIN_ALIASES: dict[str, str] = {
     "tauri-v2": "tauri desktop rust ipc capabilities invoke emit",
     "rust-best-practices": "rust cargo borrow ownership result async idiom",
     "impeccable": "frontend ui ux design polish critique audit layout typography spacing colorize",
+    "timmy-touch": "ui ux design language frontend web app mobile desktop deslop anti slop gruvbox pastel dark retro futurism website component redesign polish",
     "ui-taste": "ui anti slop visual design redesign polish screenshot verification",
     "ui-ux-pro-max": "ui ux design system palette font pairing accessibility chart",
     "shadcn": "shadcn ui radix tailwind components dialog button form",
