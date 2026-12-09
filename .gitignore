@@ -16,3 +16,4 @@ build/
 *.tmp
 .stversions/
 .stfolder/
+SYNC-STATE.md

@@ -1,6 +1,6 @@
 ---
 name: use
-description: Invoke any optional skill on demand via SkillGate (e.g. `/use supabase`, `/use timmy-touch`, `/use icm-architect`). Use whenever the user types `/use <skill-name>` or explicitly names an optional skill.
+description: Invoke any optional skill on demand via SkillGate (e.g. `/use supabase`, `/use icm-architect`, `/use graphify`). Use whenever the user types `/use <skill-name>` or explicitly names an optional skill.
 ---
 
 # Use Optional Skill (`/use`)

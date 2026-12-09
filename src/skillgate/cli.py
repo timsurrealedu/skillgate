@@ -20,8 +20,9 @@ from .validator import fix_skill_frontmatter, lint_skills, validate_skill_file
 
 def _cmd_init(args: argparse.Namespace) -> int:
     cfg = GatewayConfig()
-    if args.archwindows:
-        aw = Path(args.archwindows).expanduser().resolve()
+    root_arg = args.root or args.archwindows
+    if root_arg:
+        aw = Path(root_arg).expanduser().resolve()
         cfg.skill_dirs = [
             SkillDirSpec(path=aw / "skills", status="active"),
             SkillDirSpec(path=aw / "skills-optional", status="optional"),
@@ -351,7 +352,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_init = sub.add_parser("init", help="Write ~/.config/skillgate/config.json")
-    p_init.add_argument("--archwindows", help="Path to ArchWindows directory")
+    p_init.add_argument("--root", help="Root directory containing skills/, skills-optional/, and optional mcp-catalog.json")
+    p_init.add_argument("--archwindows", help=argparse.SUPPRESS)
     p_init.add_argument("--skill-dir", action="append", help="Skill directory path (repeatable)")
     p_init.add_argument("--catalog", help="Path to mcp-catalog.json")
 

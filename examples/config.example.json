@@ -1,0 +1,31 @@
+{
+  "platform": "linux",
+  "db_path": "~/.cache/skillgate/index.db",
+  "mcp_catalog_path": "~/skills-workspace/mcp-catalog.json",
+  "skill_dirs": [
+    {
+      "path": "~/skills-workspace/skills",
+      "status": "active"
+    },
+    {
+      "path": "~/skills-workspace/skills-optional",
+      "status": "optional"
+    }
+  ],
+  "extra_project_roots": [
+    "~/Projects/Security",
+    "~/Projects/ReverseEngineer"
+  ],
+  "domain_aliases": {
+    "my-design-system": "ui ux website landing page dashboard design system typography"
+  },
+  "domain_defaults": {
+    "ui_ux": {
+      "skill": "my-design-system",
+      "strong_triggers": ["website", "landing page", "ui ux", "ui/ux"],
+      "siblings": ["frontend-design", "shadcn", "ui-ux-pro-max"],
+      "yield_keywords": ["shadcn", "tailwind"],
+      "note": "Default UI/UX skill unless a sibling library is explicitly requested."
+    }
+  }
+}

@@ -30,10 +30,10 @@ async def _call_tool(srv, name: str, args: dict) -> dict:
 
 
 def test_normalize_project_key_cross_os():
-    arch = "/home/timsurreal/Documents/Workspace/Projects/Apps/Noema/src"
-    win = r"C:\Users\timsurreal\Documents\Workspace\Projects\Apps\Noema\src"
-    assert normalize_project_key(arch) == "Projects/Apps/Noema/src"
-    assert normalize_project_key(win) == "Projects/Apps/Noema/src"
+    arch = "/home/alice/Workspace/Projects/Apps/ExampleApp/src"
+    win = r"C:\Users\alice\Workspace\Projects\Apps\ExampleApp\src"
+    assert normalize_project_key(arch) == "Projects/Apps/ExampleApp/src"
+    assert normalize_project_key(win) == "Projects/Apps/ExampleApp/src"
 
 
 def test_two_scope_persistence_and_global_cap(tmp_path: Path):
@@ -122,7 +122,7 @@ def test_load_skill_size_guard_outline_and_graphify_default(tmp_path: Path):
 @pytest.mark.asyncio
 async def test_server_persistence_lifecycle(tmp_path: Path):
     opt = tmp_path / "skills-optional"
-    _write_skill(opt, "timmy-touch", "UI/UX default.", "# Timmy\n")
+    _write_skill(opt, "acme-design-system", "UI/UX default.", "# Acme Design\n")
     proj = tmp_path / "Workspace/Projects/Apps/Demo"
     proj.mkdir(parents=True)
 
@@ -137,7 +137,7 @@ async def test_server_persistence_lifecycle(tmp_path: Path):
         loaded = await _call_tool(
             srv,
             "load_skill",
-            {"name": "timmy-touch", "persist": "project", "cwd": str(proj), "reason": "Frontend"},
+            {"name": "acme-design-system", "persist": "project", "cwd": str(proj), "reason": "Frontend"},
         )
         assert loaded["persisted"] == "project"
         assert loaded["pinned"] is True
@@ -145,15 +145,15 @@ async def test_server_persistence_lifecycle(tmp_path: Path):
         search = await _call_tool(
             srv, "search_capabilities", {"query": "ui", "cwd": str(proj)}
         )
-        assert [s["name"] for s in search["persistent_skills"]["project"]] == ["timmy-touch"]
+        assert [s["name"] for s in search["persistent_skills"]["project"]] == ["acme-design-system"]
 
         status = await _call_tool(srv, "gateway_status", {"cwd": str(proj)})
-        assert [s["name"] for s in status["persistent_skills"]["project"]] == ["timmy-touch"]
+        assert [s["name"] for s in status["persistent_skills"]["project"]] == ["acme-design-system"]
 
         unp = await _call_tool(
             srv,
             "session_skills",
-            {"action": "unpersist", "name": "timmy-touch", "scope": "project", "cwd": str(proj)},
+            {"action": "unpersist", "name": "acme-design-system", "scope": "project", "cwd": str(proj)},
         )
         assert unp["removed"] is True
         assert unp["persistent_skills"]["project"] == []

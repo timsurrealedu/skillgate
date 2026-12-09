@@ -180,7 +180,7 @@ def detect_active_profiles(
     detected_root: Path | None = None
 
     if resolved_cwd is not None:
-        # 1. RE / Security roots win over any nested game assets inside ReverseEngineer.
+        # 1. RE / Security roots win over nested engine markers.
         for root in re_roots:
             if _is_within(resolved_cwd, root):
                 return ["re"], root

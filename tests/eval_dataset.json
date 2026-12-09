@@ -24,16 +24,16 @@
     "expected": ["rust-best-practices"]
   },
   {
-    "prompt": "Stop making generic AI UI slop and redesign this dashboard with better visual taste",
-    "expected": ["timmy-touch"]
+    "prompt": "Stop making generic AI UI slop using ui-taste and redesign this dashboard",
+    "expected": ["ui-taste"]
   },
   {
-    "prompt": "Run a UX critique and typography polish pass on this React form",
-    "expected": ["timmy-touch"]
+    "prompt": "Use impeccable to run a UX critique and typography polish pass on this React form",
+    "expected": ["impeccable"]
   },
   {
-    "prompt": "Pick a color palette, font pairing, and chart style for a new SaaS dashboard",
-    "expected": ["timmy-touch"]
+    "prompt": "Pick a color palette, font pairing, and chart style using ui-ux-pro-max for a SaaS dashboard",
+    "expected": ["ui-ux-pro-max"]
   },
   {
     "prompt": "Add a shadcn dialog component and fix Tailwind styling",
@@ -104,16 +104,8 @@
     "expected": ["icm-architect"]
   },
   {
-    "prompt": "Make a website UI UX design",
-    "expected": ["timmy-touch"]
-  },
-  {
-    "prompt": "Build a landing page for my startup",
-    "expected": ["timmy-touch"]
-  },
-  {
-    "prompt": "Build a modern web app frontend with clean layout and typography",
-    "expected": ["timmy-touch"]
+    "prompt": "Build a landing page with design-taste-frontend",
+    "expected": ["design-taste-frontend"]
   },
   {
     "prompt": "Make a motion graphics promo video with captions",

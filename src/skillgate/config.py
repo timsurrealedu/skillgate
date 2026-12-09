@@ -54,6 +54,7 @@ class GatewayConfig:
     platform: str = field(default_factory=lambda: "windows" if os.name == "nt" else "arch")
     extra_project_roots: list[Path] = field(default_factory=list)
     extra_global_servers: dict[str, McpServerSpec] = field(default_factory=dict)
+    domain_aliases: dict[str, str] = field(default_factory=dict)
     domain_defaults: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
@@ -119,6 +120,9 @@ def load_config(config_path: Path | None = None) -> GatewayConfig:
             if spec:
                 cfg.extra_global_servers[name] = spec
 
+    if isinstance(raw.get("domain_aliases"), dict):
+        cfg.domain_aliases = {str(k): str(v) for k, v in raw["domain_aliases"].items()}
+
     if isinstance(raw.get("domain_defaults"), dict):
         for dom, entry in raw["domain_defaults"].items():
             if entry is None or isinstance(entry, dict):
@@ -173,6 +177,8 @@ def save_config(cfg: GatewayConfig, config_path: Path | None = None) -> Path:
         "skill_dirs": [{"path": str(s.path), "status": s.status} for s in cfg.skill_dirs],
         "extra_project_roots": [str(p) for p in cfg.extra_project_roots],
     }
+    if cfg.domain_aliases:
+        payload["domain_aliases"] = cfg.domain_aliases
     if cfg.domain_defaults:
         payload["domain_defaults"] = cfg.domain_defaults
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")

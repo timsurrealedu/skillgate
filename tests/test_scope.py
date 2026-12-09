@@ -17,7 +17,7 @@ def test_project_scope_isolation_and_symlink_resolution(tmp_path: Path):
         import _winapi
         _winapi.CreateJunction(str(re_real), str(re_link))
 
-    app_dir = tmp_path / "Projects/Apps/Noema/src"
+    app_dir = tmp_path / "Projects/Apps/ExampleApp/src"
     app_dir.mkdir(parents=True)
 
     catalog.write_text(
@@ -84,11 +84,11 @@ def test_windows_mutually_exclusive_engine_and_process_detection(tmp_path: Path)
     re_dir.mkdir(parents=True)
     (re_dir / "game.uproject").write_text("{}", encoding="utf-8")
 
-    unreal_dir = tmp_path / "Projects/Games/HeroesCollide"
+    unreal_dir = tmp_path / "Projects/Games/MyUnrealGame"
     unreal_dir.mkdir(parents=True)
-    (unreal_dir / "HeroesCollide.uproject").write_text("{}", encoding="utf-8")
+    (unreal_dir / "MyUnrealGame.uproject").write_text("{}", encoding="utf-8")
 
-    unity_dir = tmp_path / "Projects/Games/HeroesCollide-Unity"
+    unity_dir = tmp_path / "Projects/Games/MyUnityGame"
     (unity_dir / "ProjectSettings").mkdir(parents=True)
     (unity_dir / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 2022.3", encoding="utf-8")
     (unity_dir / "Stray.uproject").write_text("{}", encoding="utf-8")
@@ -97,7 +97,7 @@ def test_windows_mutually_exclusive_engine_and_process_detection(tmp_path: Path)
     roblox_dir.mkdir(parents=True)
     (roblox_dir / "default.project.json").write_text("{}", encoding="utf-8")
 
-    web_dir = tmp_path / "Projects/Apps/Noema"
+    web_dir = tmp_path / "Projects/Apps/ExampleApp"
     web_dir.mkdir(parents=True)
 
     catalog.write_text(

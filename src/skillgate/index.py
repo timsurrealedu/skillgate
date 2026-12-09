@@ -38,7 +38,6 @@ DOMAIN_ALIASES: dict[str, str] = {
     "tauri-v2": "tauri desktop rust ipc capabilities invoke emit",
     "rust-best-practices": "rust cargo borrow ownership result async idiom",
     "impeccable": "frontend ui ux design polish critique audit layout typography spacing colorize",
-    "timmy-touch": "ui ux design language frontend web app website webpage landing page startup dashboard mobile desktop deslop anti slop gruvbox pastel dark retro futurism component layout typography styling redesign polish",
     "ui-taste": "ui anti slop visual design redesign polish screenshot verification",
     "ui-ux-pro-max": "ui ux design system palette font pairing accessibility chart",
     "shadcn": "shadcn ui radix tailwind components dialog button form",
@@ -85,27 +84,6 @@ DOMAIN_ALIASES: dict[str, str] = {
 }
 
 DEFAULT_DOMAIN_DEFAULTS: dict[str, dict[str, Any]] = {
-    "ui_ux": {
-        "skill": "timmy-touch",
-        "strong_triggers": [
-            "website", "webpage", "landing page", "ai slop", "deslop", "ui ux", "ui/ux", "timmy"
-        ],
-        "siblings": [
-            "impeccable", "design-taste", "design-taste-frontend", "ui-taste",
-            "ui-ux-pro-max", "frontend-design", "honey-design", "epic-design",
-            "better-interface", "better-ui", "better-layout", "better-typography",
-            "better-colors", "taste-design", "awesome-design", "ui-styling",
-            "shadcn", "ios-design", "android-ux", "stitch-extract-design-md",
-            "design-md", "design-system", "brand", "web-design-guidelines",
-        ],
-        "yield_keywords": [
-            "shadcn", "impeccable", "tasteskill", "taste-skill", "design-taste",
-            "ui-taste", "ui-ux-pro-max", "frontend-design", "better-interface",
-            "radix", "base ui", "material 3", "liquid glass", "swiftui",
-            "ios-design", "android-ux", "stitch",
-        ],
-        "note": "Default UI/UX design language. Yields to sibling UI skills only when the user explicitly requests a different aesthetic or specific component library.",
-    },
     "video": {
         "skill": "raea",
         "strong_triggers": ["motion graphics", "promo video", "video composition", "raea"],
@@ -299,9 +277,17 @@ class SkillGateIndex:
                 )
         return list(by_name.values())
 
+    def _effective_aliases(self) -> dict[str, str]:
+        if not self.config.domain_aliases:
+            return DOMAIN_ALIASES
+        merged = dict(DOMAIN_ALIASES)
+        merged.update(self.config.domain_aliases)
+        return merged
+
     def rebuild_skills(self) -> int:
         """Scan configured skill_dirs and rebuild the skills FTS index, preserving usage_count."""
         records = self._discover_skills()
+        aliases_map = self._effective_aliases()
         with self._connect() as con:
             usage_map = {
                 row["name"]: int(row["usage_count"])
@@ -311,7 +297,7 @@ class SkillGateIndex:
             con.execute("DELETE FROM skills_fts")
             for rec in records:
                 usage = usage_map.get(rec.name, 0)
-                aliases = DOMAIN_ALIASES.get(rec.name, "") + " " + rec.name.replace("-", " ")
+                aliases = aliases_map.get(rec.name, "") + " " + rec.name.replace("-", " ")
                 cur = con.execute(
                     """
                     INSERT INTO skills(
@@ -460,12 +446,13 @@ class SkillGateIndex:
                 (match_expr, max(limit * 4, 30)),
             ).fetchall()
 
+        aliases_map = self._effective_aliases()
         scored: list[dict[str, Any]] = []
         for r in rows:
             name_l = r["name"].lower()
             desc_l = r["description"].lower()
             name_tokens = set(re.findall(r"[a-z0-9]+", name_l))
-            alias_tokens = set(re.findall(r"[a-z0-9]+", DOMAIN_ALIASES.get(r["name"], "").lower()))
+            alias_tokens = set(re.findall(r"[a-z0-9]+", aliases_map.get(r["name"], "").lower()))
             desc_tokens = set(re.findall(r"[a-z0-9]+", desc_l))
             overlap = sum(1 for t in tokens if t in name_tokens or t in desc_tokens or t in alias_tokens)
             exact_name_bonus = 6.0 if name_l in q_lower else (3.0 if any(t in name_tokens for t in tokens) else 0.0)
@@ -637,9 +624,10 @@ class SkillGateIndex:
                 )
 
         # 2. Match in-scope MCP server names / aliases directly (even before probing).
+        aliases_map = self._effective_aliases()
         matched_servers = {item["server"] for item in results}
         for srv_name, spec in in_scope.items():
-            hay = (srv_name + " " + DOMAIN_ALIASES.get(srv_name, "")).lower()
+            hay = (srv_name + " " + aliases_map.get(srv_name, "")).lower()
             hits = sum(1 for t in tokens if t in hay) if tokens else 1
             if hits or (not tokens and spec.scope == "project"):
                 if srv_name not in matched_servers or hits:

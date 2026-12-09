@@ -118,7 +118,7 @@ def load_lockfile_provenance(lock_path: Path) -> dict[str, dict[str, str]]:
 
 
 def parse_status_md_provenance(status_md: Path) -> dict[str, dict[str, str]]:
-    """Parse repo -> skill mappings from ArchWindows/STATUS.md, excluding skipped collisions."""
+    """Parse repo -> skill mappings from an optional STATUS.md provenance log, excluding skipped collisions."""
     if not status_md.is_file():
         return {}
     out: dict[str, dict[str, str]] = {}
