@@ -36,7 +36,7 @@ DOMAIN_ALIASES: dict[str, str] = {
     "tauri-v2": "tauri desktop rust ipc capabilities invoke emit",
     "rust-best-practices": "rust cargo borrow ownership result async idiom",
     "impeccable": "frontend ui ux design polish critique audit layout typography spacing colorize",
-    "timmy-touch": "ui ux design language frontend web app mobile desktop deslop anti slop gruvbox pastel dark retro futurism website component redesign polish",
+    "timmy-touch": "ui ux design language frontend web app website webpage landing page startup dashboard mobile desktop deslop anti slop gruvbox pastel dark retro futurism component layout typography styling redesign polish",
     "ui-taste": "ui anti slop visual design redesign polish screenshot verification",
     "ui-ux-pro-max": "ui ux design system palette font pairing accessibility chart",
     "shadcn": "shadcn ui radix tailwind components dialog button form",
@@ -79,6 +79,69 @@ DOMAIN_ALIASES: dict[str, str] = {
     "android-dev": "android kotlin compose gradle mobile app",
     "mcp-builder": "mcp model context protocol server fastmcp tool schema",
     "icm-architect": "icm interpretable context methodology folder structure workspace pipeline numbered folders context md agents md stages",
+}
+
+DEFAULT_DOMAIN_DEFAULTS: dict[str, dict[str, Any]] = {
+    "ui_ux": {
+        "skill": "timmy-touch",
+        "strong_triggers": [
+            "website", "webpage", "landing page", "ai slop", "deslop", "ui ux", "ui/ux", "timmy"
+        ],
+        "siblings": [
+            "impeccable", "design-taste", "design-taste-frontend", "ui-taste",
+            "ui-ux-pro-max", "frontend-design", "honey-design", "epic-design",
+            "better-interface", "better-ui", "better-layout", "better-typography",
+            "better-colors", "taste-design", "awesome-design", "ui-styling",
+            "shadcn", "ios-design", "android-ux", "stitch-extract-design-md",
+            "design-md", "design-system", "brand", "web-design-guidelines",
+        ],
+        "yield_keywords": [
+            "shadcn", "impeccable", "tasteskill", "taste-skill", "design-taste",
+            "ui-taste", "ui-ux-pro-max", "frontend-design", "better-interface",
+            "radix", "base ui", "material 3", "liquid glass", "swiftui",
+            "ios-design", "android-ux", "stitch",
+        ],
+        "note": "Default UI/UX design language. Yields to sibling UI skills only when the user explicitly requests a different aesthetic or specific component library.",
+    },
+    "video": {
+        "skill": "raea",
+        "strong_triggers": ["motion graphics", "promo video", "video composition", "raea"],
+        "siblings": [
+            "bang-motion", "hyperframes", "manim-video", "remotion-best-practices",
+            "remotion-captions", "remotion-create", "remotion-docs",
+            "remotion-interactivity", "remotion-markup", "remotion-render",
+            "remotion-saas", "ffmpeg-skill",
+        ],
+        "yield_keywords": ["remotion", "bang-motion", "bang motion", "manim", "ffmpeg", "hyperframes"],
+        "note": "Default code-driven video & motion graphics skill (pair with raea-bevy for 3D). Yields to remotion/bang-motion/manim/ffmpeg only when explicitly requested.",
+    },
+    "audio": {
+        "skill": "earshot",
+        "strong_triggers": ["earshot", "lufs", "loudness", "audio mix", "audio sync", "sound effects"],
+        "siblings": ["real-sfx", "real-sound", "sound-effects", "music-generation", "elevenlabs", "audio-design"],
+        "yield_keywords": ["elevenlabs", "real-sfx", "real-sound", "whisper"],
+        "note": "Default audio inspection and QA skill. Always listen/verify with earshot.",
+    },
+    "blender_3d": {
+        "skill": "blender-director",
+        "strong_triggers": ["blender"],
+        "siblings": [
+            "blender-core", "blender-modeler", "blender-scene-setup",
+            "blender-rendering", "blender-texturing", "blender-animation",
+        ],
+        "yield_keywords": [
+            "blender-core", "blender-modeler", "blender-geometry-nodes",
+            "blender-sculpting", "blender-rigging", "tripo", "meshy",
+        ],
+        "note": "Default Blender 3D orchestrator.",
+    },
+    "workspace_structure": {
+        "skill": "icm-architect",
+        "strong_triggers": ["icm", "numbered folders", "context.md"],
+        "siblings": ["expo-project-structure", "golang-project-layout"],
+        "yield_keywords": ["expo", "golang", "go project"],
+        "note": "Default ICM folder-structure skill for multi-stage agent workspaces.",
+    },
 }
 
 
@@ -428,7 +491,99 @@ class SkillGateIndex:
                         )
 
         scored.sort(key=lambda x: (-x["score"], x["name"]))
+        scored = self._apply_domain_defaults(query, scored)
         return scored[:limit]
+
+    def _effective_domain_defaults(self) -> dict[str, dict[str, Any]]:
+        merged = {k: dict(v) for k, v in DEFAULT_DOMAIN_DEFAULTS.items()}
+        for dom, override in (self.config.domain_defaults or {}).items():
+            if not isinstance(override, dict) or override.get("enabled") is False:
+                merged.pop(dom, None)
+                continue
+            base = dict(merged.get(dom, {}))
+            base.update(override)
+            merged[dom] = base
+        return merged
+
+    def _apply_domain_defaults(
+        self, query: str, scored: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        q_lower = query.lower()
+        for domain_key, rule in self._effective_domain_defaults().items():
+            default_skill = str(rule.get("skill") or "").strip()
+            if not default_skill or rule.get("enabled") is False:
+                continue
+
+            siblings = [str(s) for s in (rule.get("siblings") or ())]
+            yield_kws = [str(k) for k in (rule.get("yield_keywords") or ())]
+
+            # Preserve explicit user overrides for sibling skills or specific frameworks.
+            explicit_yield = any(
+                re.search(rf"(?<!\w){re.escape(kw.lower())}(?!\w)", q_lower)
+                for kw in yield_kws
+                if kw.strip()
+            ) or any(
+                sib.lower() in q_lower or sib.lower().replace("-", " ") in q_lower
+                for sib in siblings
+            )
+            if explicit_yield:
+                continue
+
+            domain_members = {default_skill, *siblings}
+            top1_in_domain = bool(scored and scored[0]["name"] in domain_members)
+            strong_hit = any(
+                re.search(rf"(?<!\w){re.escape(tr.lower())}(?!\w)", q_lower)
+                for tr in (rule.get("strong_triggers") or ())
+                if str(tr).strip()
+            )
+            if not (top1_in_domain or strong_hit):
+                continue
+
+            # Keep audio QA prompts routed to earshot rather than video.
+            if domain_key == "video" and scored and scored[0]["name"] == "earshot":
+                continue
+
+            target_idx = next(
+                (i for i, item in enumerate(scored) if item["name"] == default_skill),
+                None,
+            )
+            if target_idx is None:
+                with self._connect() as con:
+                    row = con.execute(
+                        "SELECT name, status, description, path FROM skills WHERE name = ?",
+                        (default_skill,),
+                    ).fetchone()
+                if not row:
+                    continue
+                entry: dict[str, Any] = {
+                    "kind": "skill",
+                    "name": row["name"],
+                    "status": row["status"],
+                    "description": row["description"],
+                    "path": row["path"],
+                    "score": 0.0,
+                }
+                scored.append(entry)
+            else:
+                entry = scored[target_idx]
+
+            in_domain_max = max(
+                (s["score"] for s in scored if s["name"] in domain_members),
+                default=0.0,
+            )
+            top_score = scored[0]["score"] if scored else 0.0
+            promoted = max(
+                float(entry["score"]),
+                in_domain_max + 6.0,
+                top_score + 6.0 if top1_in_domain else in_domain_max + 6.0,
+            )
+            entry["score"] = round(promoted, 4)
+            entry["default_for_domain"] = domain_key
+            if rule.get("note"):
+                entry["routing_note"] = str(rule["note"])
+
+        scored.sort(key=lambda x: (-x["score"], x["name"]))
+        return scored
 
     def search_mcp(
         self, query: str, cwd: str | Path | None = None, limit: int = 8

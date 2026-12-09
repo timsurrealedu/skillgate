@@ -73,3 +73,80 @@ def test_duplicate_skill_prefers_first_dir(tmp_path: Path):
     loaded = idx.load_skill("shared-skill")
     assert loaded["status"] == "active"
     assert "Active version" in loaded["content"]
+
+
+def test_domain_defaults_and_explicit_yield(tmp_path: Path):
+    opt = tmp_path / "skills-optional"
+    _write_skill(
+        opt,
+        "timmy-touch",
+        "Primary UI/UX design language and anti-slop engine.",
+    )
+    _write_skill(
+        opt,
+        "impeccable",
+        "Frontend UI UX design polish critique audit layout typography.",
+    )
+    _write_skill(
+        opt,
+        "design-taste-frontend",
+        "Anti-slop frontend landing page and website builder.",
+    )
+    _write_skill(
+        opt,
+        "shadcn",
+        "Shadcn UI dialog button Tailwind components.",
+    )
+    _write_skill(
+        opt,
+        "raea",
+        "Code-driven video and motion graphics composition.",
+    )
+    _write_skill(
+        opt,
+        "remotion-best-practices",
+        "Remotion React video composition and captions.",
+    )
+    _write_skill(
+        opt,
+        "prisma-client-api",
+        "Prisma ORM database schema and nested relations.",
+    )
+
+    cfg = GatewayConfig(
+        skill_dirs=[SkillDirSpec(opt, status="optional")],
+        db_path=tmp_path / "index.db",
+    )
+    idx = SkillGateIndex(cfg)
+    idx.rebuild_skills()
+
+    # Generic UI/UX prompts promote timmy-touch to #1
+    for prompt in (
+        "make a website ui ux design",
+        "build a landing page for my startup",
+        "redesign this dashboard so it doesnt look like ai slop",
+    ):
+        res = idx.search_skills(prompt, limit=3)
+        assert res[0]["name"] == "timmy-touch", f"{prompt} -> {res}"
+        assert res[0]["default_for_domain"] == "ui_ux"
+
+    # Explicit sibling / library requests yield cleanly
+    assert idx.search_skills("Add a shadcn dialog component", limit=3)[0]["name"] == "shadcn"
+    assert idx.search_skills("Use impeccable to polish this page", limit=3)[0]["name"] == "impeccable"
+    assert idx.search_skills("Make a remotion video with captions", limit=3)[0]["name"] == "remotion-best-practices"
+
+    # Unrelated domain does not false-trigger timmy-touch
+    prisma_res = idx.search_skills("Design a Prisma schema with nested relations", limit=3)
+    assert prisma_res[0]["name"] == "prisma-client-api"
+    assert "default_for_domain" not in prisma_res[0]
+
+    # Custom domain_defaults override in GatewayConfig
+    cfg_custom = GatewayConfig(
+        skill_dirs=[SkillDirSpec(opt, status="optional")],
+        db_path=tmp_path / "index.db",
+        domain_defaults={"ui_ux": {"skill": "impeccable"}},
+    )
+    idx_custom = SkillGateIndex(cfg_custom)
+    res_custom = idx_custom.search_skills("make a website ui ux design", limit=3)
+    assert res_custom[0]["name"] == "impeccable"
+    assert res_custom[0]["default_for_domain"] == "ui_ux"

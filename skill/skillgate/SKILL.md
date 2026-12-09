@@ -7,7 +7,7 @@ description: Unified lazy router for all installed skills (active + optional) an
 
 Use the `skillgate` MCP server as a single gateway instead of loading hundreds of skills or heavy MCP tool schemas upfront:
 
-1. **Discover first:** Call `search_capabilities(query=..., cwd=<workspace_path>)`. Always pass `cwd` so project-scoped MCPs (`.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, or configured `arch_project_roots` / `windows_project_roots`) resolve automatically across Antigravity, DSH, Reasonix, Claude, Codex, Zed, and Kiro.
+1. **Discover first:** Call `search_capabilities(query=..., cwd=<workspace_path>)`. Always pass `cwd` so project-scoped MCPs (`.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, or configured `arch_project_roots` / `windows_project_roots`) resolve automatically across Antigravity, DSH, Reasonix, Claude, Codex, Zed, and Kiro. When `search_capabilities` marks a skill with `default_for_domain` (e.g. `timmy-touch` for UI/UX, `raea` for video, `earshot` for audio), load that default unless the user explicitly requested a different sibling skill.
 2. **Load skill on demand (with session pinning):**
    - Call `load_skill(name=..., pin=False)` for one-shot tasks.
    - Call `load_skill(name=..., pin=True, reason=...)` when a skill is needed across multiple steps or the entire session.

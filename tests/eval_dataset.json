@@ -25,15 +25,15 @@
   },
   {
     "prompt": "Stop making generic AI UI slop and redesign this dashboard with better visual taste",
-    "expected": ["ui-taste", "impeccable"]
+    "expected": ["timmy-touch"]
   },
   {
     "prompt": "Run a UX critique and typography polish pass on this React form",
-    "expected": ["impeccable"]
+    "expected": ["timmy-touch"]
   },
   {
     "prompt": "Pick a color palette, font pairing, and chart style for a new SaaS dashboard",
-    "expected": ["ui-ux-pro-max"]
+    "expected": ["timmy-touch"]
   },
   {
     "prompt": "Add a shadcn dialog component and fix Tailwind styling",
@@ -102,5 +102,29 @@
   {
     "prompt": "Structure this project workspace into numbered ICM folders with CONTEXT.md and AGENTS.md",
     "expected": ["icm-architect"]
+  },
+  {
+    "prompt": "Make a website UI UX design",
+    "expected": ["timmy-touch"]
+  },
+  {
+    "prompt": "Build a landing page for my startup",
+    "expected": ["timmy-touch"]
+  },
+  {
+    "prompt": "Build a modern web app frontend with clean layout and typography",
+    "expected": ["timmy-touch"]
+  },
+  {
+    "prompt": "Make a motion graphics promo video with captions",
+    "expected": ["raea"]
+  },
+  {
+    "prompt": "Build a Remotion video with captions and transitions",
+    "expected": ["remotion-best-practices", "remotion-captions"]
+  },
+  {
+    "prompt": "Use impeccable to run a UX audit and polish pass on this page",
+    "expected": ["impeccable"]
   }
 ]
