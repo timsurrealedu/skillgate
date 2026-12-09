@@ -10,6 +10,10 @@ from typing import Any
 from mcp import ClientSession, StdioServerParameters
 from mcp.client import streamable_http
 from mcp.client.stdio import stdio_client
+try:
+    from mcp.shared.exceptions import MCPError as McpError
+except ImportError:  # pragma: no cover - mcp 1.x fallback
+    from mcp.shared.exceptions import McpError  # type: ignore[no-redef]
 
 from .config import McpServerSpec
 from .index import SkillGateIndex
@@ -168,6 +172,114 @@ class McpProxyPool:
                     continue
                 raise
         raise RuntimeError(f"Failed calling {spec.name}.{tool_name}: {last_exc}")
+
+    async def list_resources(self, spec: McpServerSpec) -> dict[str, Any]:
+        """Lazily connect and list resources + templates exposed by a downstream MCP server."""
+        last_exc: Exception | None = None
+        for attempt in range(2):
+            async with self._lock_for(spec.name):
+                session = await self._connect(spec)
+            try:
+                supported = True
+                note: str | None = None
+                resources: list[dict[str, Any]] = []
+                templates: list[dict[str, Any]] = []
+
+                try:
+                    resp = await session.list_resources()
+                    for r in getattr(resp, "resources", []) or []:
+                        item: dict[str, Any] = {"uri": str(r.uri)}
+                        name = getattr(r, "name", "") or ""
+                        desc = getattr(r, "description", "") or ""
+                        mime = getattr(r, "mime_type", getattr(r, "mimeType", None))
+                        if name:
+                            item["name"] = name
+                        if desc:
+                            item["description"] = desc
+                        if mime:
+                            item["mimeType"] = mime
+                        resources.append(item)
+                except McpError as exc:
+                    supported = False
+                    note = f"Resources not supported or unavailable: {exc}"
+
+                if supported:
+                    try:
+                        t_resp = await session.list_resource_templates()
+                        for t in getattr(t_resp, "resourceTemplates", getattr(t_resp, "resource_templates", [])) or []:
+                            tpl = getattr(t, "uri_template", getattr(t, "uriTemplate", ""))
+                            t_item: dict[str, Any] = {"uriTemplate": str(tpl)}
+                            name = getattr(t, "name", "") or ""
+                            desc = getattr(t, "description", "") or ""
+                            mime = getattr(t, "mime_type", getattr(t, "mimeType", None))
+                            if name:
+                                t_item["name"] = name
+                            if desc:
+                                t_item["description"] = desc
+                            if mime:
+                                t_item["mimeType"] = mime
+                            templates.append(t_item)
+                    except McpError:
+                        pass
+
+                out: dict[str, Any] = {
+                    "server": spec.name,
+                    "scope": spec.scope,
+                    "supported": supported,
+                    "resources": resources,
+                    "templates": templates,
+                }
+                if note:
+                    out["note"] = note
+                return out
+            except Exception as exc:
+                last_exc = exc
+                if attempt == 0:
+                    await self._drop_session(spec.name)
+                    continue
+                raise
+        raise RuntimeError(f"Failed listing resources for {spec.name}: {last_exc}")
+
+    async def read_resource(self, spec: McpServerSpec, uri: str) -> dict[str, Any]:
+        """Lazily connect and read a resource URI from a downstream MCP server."""
+        last_exc: Exception | None = None
+        for attempt in range(2):
+            async with self._lock_for(spec.name):
+                session = await self._connect(spec)
+            try:
+                result = await session.read_resource(uri)
+                items: list[dict[str, Any]] = []
+                for content in getattr(result, "contents", []) or []:
+                    item_uri = str(getattr(content, "uri", uri))
+                    mime = getattr(content, "mime_type", getattr(content, "mimeType", None))
+                    if hasattr(content, "text") and content.text is not None:
+                        entry: dict[str, Any] = {"uri": item_uri, "text": content.text}
+                        if mime:
+                            entry["mimeType"] = mime
+                        items.append(entry)
+                    elif hasattr(content, "blob") and content.blob is not None:
+                        entry = {
+                            "uri": item_uri,
+                            "blob": content.blob,
+                            "blobBytes": len(content.blob),
+                        }
+                        if mime:
+                            entry["mimeType"] = mime
+                        items.append(entry)
+                    else:
+                        items.append({"uri": item_uri, "value": str(content)})
+                return {
+                    "server": spec.name,
+                    "uri": uri,
+                    "contents": items,
+                }
+            except Exception as exc:
+                last_exc = exc
+                if attempt == 0:
+                    await self._drop_session(spec.name)
+                    continue
+                raise
+        raise RuntimeError(f"Failed reading resource {uri} from {spec.name}: {last_exc}")
 
     async def close_all(self) -> None:
         for name in list(self._sessions):

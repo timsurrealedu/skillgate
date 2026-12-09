@@ -11,6 +11,7 @@ from typing import Any, Callable, Sequence
 
 from .config import GatewayConfig
 from .index import SkillGateIndex
+from .updater import record_installed_sources
 from .validator import fix_skill_frontmatter, validate_skill_file
 
 
@@ -103,6 +104,8 @@ def install_skills(
                 shutil.copytree(src, out_path, symlinks=False)
                 installed.append({"name": name, "status": target, "path": str(out_path)})
 
+    if installed or updated:
+        record_installed_sources(cfg, source, [x["name"] for x in (*installed, *updated)])
     total_indexed = SkillGateIndex(cfg).rebuild_skills()
 
     parent = dest_dir.parent

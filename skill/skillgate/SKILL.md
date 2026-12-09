@@ -1,15 +1,23 @@
 ---
 name: skillgate
-description: Unified lazy router for all installed skills (active + optional) and project-scoped MCP tools, plus safe skill/MCP installation. Whenever a task matches a specialized domain (UI/frontend, DB/ORM, AppSec/RE, LLM fine-tuning/Colab, video/audio, Android, planning/review), needs an unattached MCP tool (such as rea, ghidra, or ida), or asks to install new skills/MCPs, call search_capabilities with cwd first or follow the skillgate install and mcp-catalog rules.
+description: Unified lazy router for all installed skills (active + optional) and project-scoped MCP tools/resources, plus safe skill/MCP installation. Whenever a task matches a specialized domain, the user invokes /use <skill>, you need an unattached MCP tool or resource (such as rea, ghidra, ida, unreal, blender), or you need to install new skills/MCPs, call search_capabilities with cwd first or follow the skillgate install and mcp-catalog rules.
 ---
 
 # SkillGate Router
 
 Use the `skillgate` MCP server as a single gateway instead of loading hundreds of skills or heavy MCP tool schemas upfront:
 
-1. **Discover first:** Call `search_capabilities(query=..., cwd=<workspace_path>)`. Always pass `cwd` so project-scoped MCPs (`.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, or configured `arch_project_roots`) resolve automatically across Antigravity, DSH, Reasonix, Claude, Codex, Zed, and Kiro.
-2. **Load skill on demand:** Call `load_skill(name=...)` to read the matching `SKILL.md` and see any `references/` or `scripts/` paths, then follow it.
-3. **Proxy MCP tools lazily:** Call `list_mcp_tools(server=..., cwd=...)` and `call_mcp_tool(server=..., tool=..., arguments=..., cwd=...)` when you need a downstream MCP server.
+1. **Discover first:** Call `search_capabilities(query=..., cwd=<workspace_path>)`. Always pass `cwd` so project-scoped MCPs (`.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, or configured `arch_project_roots` / `windows_project_roots`) resolve automatically across Antigravity, DSH, Reasonix, Claude, Codex, Zed, and Kiro.
+2. **Load skill on demand (with session pinning):**
+   - Call `load_skill(name=..., pin=False)` for one-shot tasks.
+   - Call `load_skill(name=..., pin=True, reason=...)` when a skill is needed across multiple steps or the entire session.
+   - Manage pinned skills without moving files on disk via `session_skills(action="list"|"pin"|"unpin"|"clear")`; unpin when a phase finishes.
+3. **Progressive MCP tool & resource flow:**
+   - **Menu first:** Call `list_mcp_tools(server=..., cwd=..., query=...)` (returns compact names + 1-line descriptions by default).
+   - **Schema second:** Call `get_mcp_tool_schema(server=..., tools=[...], cwd=...)` only for the 1–3 tools you need.
+   - **Execute safely:** Call `call_mcp_tool(server=..., tool=..., arguments=..., cwd=...)`. Oversized outputs automatically spill to disk (`saved_path`) with a short head/tail preview so they do not bloat context.
+   - **Resources:** Call `list_mcp_resources(server=..., cwd=...)` and `read_mcp_resource(server=..., uri=..., cwd=...)` when a server exposes MCP resources.
+   - **Shell piping (optional):** Run `uv run --directory <skillgate_dir> skillgate call <server> <tool> --cwd <path> --args '{...}' --raw | jq ...` when you want to filter large outputs in the shell before reading them.
 4. **Installing new skills or MCPs:**
-   - **Skills:** Never run `npx skills add ... -g`. Always run `uv run --directory <skillgate_dir> skillgate install <source> --skill <name...>` (use `--full-depth` for nested repos, `--force` to update in place without duplicating across `skills/` and `skills-optional/`, `--target active` only if requested).
-   - **MCPs:** Put repo-specific/heavy MCPs in `<project>/.mcp.json` (or `arch_project` + `arch_project_roots` in `mcp-catalog.json`); put shared lean global or Windows-only MCPs in `mcp-catalog.json` and run `python -B apply_mcp_catalog.py`.
+   - **Skills:** Never run `npx skills add ... -g`. Always run `uv run --directory <skillgate_dir> skillgate install <source> --skill <name...>` (use `--full-depth` for nested repos, `--force` to update in place without duplicating across `skills/` and `skills-optional/`, `--target active` only if explicitly requested).
+   - **MCPs:** Put repo-specific/heavy MCPs in `<project>/.mcp.json` (or `arch_project` / `windows_project` + project roots in `mcp-catalog.json`); put shared lean global or Windows-only MCPs in `mcp-catalog.json` and run `python -B apply_mcp_catalog.py`.

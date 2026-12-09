@@ -98,5 +98,9 @@
   {
     "prompt": "Build a new Python FastMCP server with Pydantic input validation",
     "expected": ["mcp-builder"]
+  },
+  {
+    "prompt": "Structure this project workspace into numbered ICM folders with CONTEXT.md and AGENTS.md",
+    "expected": ["icm-architect"]
   }
 ]

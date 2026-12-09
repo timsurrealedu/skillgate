@@ -78,6 +78,7 @@ DOMAIN_ALIASES: dict[str, str] = {
     "retro": "retrospective session lessons steering rules",
     "android-dev": "android kotlin compose gradle mobile app",
     "mcp-builder": "mcp model context protocol server fastmcp tool schema",
+    "icm-architect": "icm interpretable context methodology folder structure workspace pipeline numbered folders context md agents md stages",
 }
 
 
