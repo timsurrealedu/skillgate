@@ -3,7 +3,7 @@
 **Cross-harness lazy gateway for Agent Skills and Model Context Protocol (MCP) servers.**
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![MCP](https://img.shields.io/badge/protocol-MCP-1.9+-green.svg)](https://modelcontextprotocol.io/)
+[![MCP](https://img.shields.io/badge/protocol-MCP%201.9%2B-green.svg)](https://modelcontextprotocol.io/)
 [![SQLite FTS5](https://img.shields.io/badge/search-SQLite%20FTS5%20%2F%20BM25-lightgrey.svg)](https://www.sqlite.org/fts5.html)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
