@@ -2,7 +2,7 @@
 
 - **Repo / Remote:** `https://github.com/timsurrealedu/skillgate`
 - **Primary OS:** `Either`
-- **Last Edited On:** `Arch` (`2026-12-09 22:36`)
+- **Last Edited On:** `Arch` (`2026-12-09 22:48`)
 - **Branch:** `main`
 - **Git Status:** `pushed`
-- **Next / Notes:** `Added configurable domain_defaults routing (timmy-touch for UI/UX, raea for video, earshot for audio, blender-director for Blender, icm-architect for ICM workspaces) with explicit sibling yield, 32/32 evals at 1.0 MRR, and synced AGENT-ROUTING.md.`
+- **Next / Notes:** `Added cross-OS 2-scope skill persistence (persistent-skills.json: project per cwd + capped global), large-SKILL.md size guard + outline TOC on load_skill, and graphify codebase_graph domain default.`

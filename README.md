@@ -12,8 +12,8 @@ Cross-harness unified **Skill + MCP Lazy Gateway** with SQLite FTS5/BM25 routing
 ## MCP Tools Exposed (`skillgate_mcp` — 9 Tools)
 
 - `search_capabilities(query, cwd=None, kind="all", limit=8)` — FTS5 + BM25 search across all indexed skills and in-scope MCP servers/tools.
-- `load_skill(name, include_references=False, pin=False, reason="")` — Reads `SKILL.md`, lists bundled `references/` and `scripts/`, and optionally pins the skill in session memory.
-- `session_skills(action="list", name=None, reason="")` — Lists, pins, unpins, or clears multi-step skills for the current session without moving files on disk.
+- `load_skill(name, include_references=False, pin=False, persist=None, cwd=None, reason="", max_chars=16000, outline=False)` — Reads `SKILL.md` (with automatic large-skill truncation + line-numbered `headings` TOC or `outline=True`), lists bundled `references/` and `scripts/`, and optionally pins in session memory or persists across sessions (`persist="project"` or capped `persist="global"`).
+- `session_skills(action="list", name=None, scope="session", cwd=None, reason="")` — Lists, pins/unpins (session), or persists/unpersists (`project` per `cwd` or capped `global`) skills in `persistent-skills.json` without moving files on disk.
 - `list_mcp_tools(server, cwd=None, query=None, include_schema=False, limit=50, offset=0, refresh=False)` — Returns compact tool summaries from SQLite cache or lazily connects to the downstream MCP server.
 - `get_mcp_tool_schema(server, tools, cwd=None, refresh=False)` — Returns full `inputSchema` definitions only for the requested tool name(s).
 - `call_mcp_tool(server, tool, arguments=None, cwd=None, max_chars=12000, save_to_file=False)` — Lazily connects and executes a tool; spills large outputs to disk with a head/tail preview.

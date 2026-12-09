@@ -8,10 +8,11 @@ description: Unified lazy router for all installed skills (active + optional) an
 Use the `skillgate` MCP server as a single gateway instead of loading hundreds of skills or heavy MCP tool schemas upfront:
 
 1. **Discover first:** Call `search_capabilities(query=..., cwd=<workspace_path>)`. Always pass `cwd` so project-scoped MCPs (`.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, or configured `arch_project_roots` / `windows_project_roots`) resolve automatically across Antigravity, DSH, Reasonix, Claude, Codex, Zed, and Kiro. When `search_capabilities` marks a skill with `default_for_domain` (e.g. `timmy-touch` for UI/UX, `raea` for video, `earshot` for audio), load that default unless the user explicitly requested a different sibling skill.
-2. **Load skill on demand (with session pinning):**
-   - Call `load_skill(name=..., pin=False)` for one-shot tasks.
-   - Call `load_skill(name=..., pin=True, reason=...)` when a skill is needed across multiple steps or the entire session.
-   - Manage pinned skills without moving files on disk via `session_skills(action="list"|"pin"|"unpin"|"clear")`; unpin when a phase finishes.
+2. **Load skill on demand (with size guard & 2-scope persistence):**
+   - Call `load_skill(name=..., pin=False)` for one-shot tasks (`outline=True` or `max_chars` prevents 40–95 KB skills from flooding context).
+   - Call `load_skill(name=..., pin=True, reason=...)` for multi-step/whole-session skills.
+   - Call `load_skill(name=..., persist="project", cwd=...)` to persist a skill across sessions for that project, or `persist="global"` (capped at 3) only when the user explicitly asks.
+   - Manage pinned/persisted skills without moving files on disk via `session_skills(action="list"|"pin"|"unpin"|"persist"|"unpersist"|"clear")`.
 3. **Progressive MCP tool & resource flow:**
    - **Menu first:** Call `list_mcp_tools(server=..., cwd=..., query=...)` (returns compact names + 1-line descriptions by default).
    - **Schema second:** Call `get_mcp_tool_schema(server=..., tools=[...], cwd=...)` only for the 1–3 tools you need.

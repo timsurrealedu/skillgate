@@ -126,5 +126,9 @@
   {
     "prompt": "Use impeccable to run a UX audit and polish pass on this page",
     "expected": ["impeccable"]
+  },
+  {
+    "prompt": "Build a knowledge graph of this codebase to find god nodes and blast radius with graphify",
+    "expected": ["graphify"]
   }
 ]

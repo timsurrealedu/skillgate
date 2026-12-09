@@ -15,8 +15,9 @@ except ImportError:  # pragma: no cover - mcp 1.x fallback
 from mcp.types import ToolAnnotations
 
 from .config import GatewayConfig, load_config
-from .index import SkillGateIndex, tokenize_query
+from .index import DEFAULT_MAX_SKILL_CHARS, SkillGateIndex, tokenize_query
 from .output import DEFAULT_MAX_OUTPUT_CHARS, guard_payload_output, spill_dir_for
+from .persistence import get_active_persistent_skills, persist_skill, unpersist_skill
 from .proxy import McpProxyPool
 from .scope import resolve_mcp_scope, resolve_mcp_scope_detailed
 
@@ -129,6 +130,9 @@ def create_server(config: GatewayConfig | None = None) -> MCPServer:
             out["skills"] = index.search_skills(query, limit=limit)
         if kind in ("all", "mcp"):
             out["mcp_matches"] = index.search_mcp(query, cwd=effective_cwd, limit=limit)
+        persisted = get_active_persistent_skills(cfg, effective_cwd)
+        if persisted["global"] or persisted["project"]:
+            out["persistent_skills"] = persisted
         return _json(out)
 
     @mcp.tool(
@@ -145,18 +149,45 @@ def create_server(config: GatewayConfig | None = None) -> MCPServer:
         name: str,
         include_references: bool = False,
         pin: bool = False,
+        persist: str | None = None,
+        cwd: str | None = None,
         reason: str = "",
+        max_chars: int = DEFAULT_MAX_SKILL_CHARS,
+        outline: bool = False,
+        ctx: Context | None = None,
     ) -> str:
-        """Load the full SKILL.md and list bundled references/scripts for a skill.
+        """Load SKILL.md (with size guard / optional outline) and list bundled references/scripts.
 
-        Set pin=True for multi-step or whole-session skills so they stay tracked in
-        session_skills without moving files on disk.
+        - Set pin=True for multi-step/whole-session tracking in memory.
+        - Set persist="project" (requires cwd) or persist="global" (capped at 3, only when user asks)
+          to carry the skill across future sessions.
         """
         try:
-            data = index.load_skill(name, include_references=include_references)
+            data = index.load_skill(
+                name,
+                include_references=include_references,
+                max_chars=max_chars,
+                outline=outline,
+            )
         except KeyError as exc:
             suggestions = index.search_skills(name, limit=5)
             return _json({"error": str(exc), "suggestions": suggestions})
+
+        effective_cwd = await _resolve_cwd(cwd, ctx)
+        if persist:
+            try:
+                p_res = persist_skill(
+                    cfg,
+                    name,
+                    scope=persist,
+                    cwd=effective_cwd,
+                    reason=reason,
+                )
+                data["persisted"] = persist
+                data["persistent_skills"] = p_res["persistent_skills"]
+                pin = True
+            except ValueError as exc:
+                data["persist_error"] = str(exc)
 
         if pin:
             pinned_skills[name] = {
@@ -172,7 +203,7 @@ def create_server(config: GatewayConfig | None = None) -> MCPServer:
     @mcp.tool(
         name="session_skills",
         annotations=ToolAnnotations(
-            title="Manage Session-Pinned Skills",
+            title="Manage Session-Pinned and Persistent Skills",
             readOnlyHint=False,
             destructiveHint=False,
             idempotentHint=False,
@@ -182,22 +213,85 @@ def create_server(config: GatewayConfig | None = None) -> MCPServer:
     async def session_skills(
         action: str = "list",
         name: str | None = None,
+        scope: str = "session",
+        cwd: str | None = None,
         reason: str = "",
+        ctx: Context | None = None,
     ) -> str:
-        """List, pin, unpin, or clear multi-step skills for the current session without modifying disk."""
+        """List, pin/unpin (session), or persist/unpersist (project or capped global) skills."""
         act = (action or "list").strip().lower()
+        effective_cwd = await _resolve_cwd(cwd, ctx)
+
         if act == "list":
-            return _json({"pinned_skills": list(pinned_skills.values()), "count": len(pinned_skills)})
+            return _json(
+                {
+                    "pinned_skills": list(pinned_skills.values()),
+                    "count": len(pinned_skills),
+                    "persistent_skills": get_active_persistent_skills(cfg, effective_cwd),
+                }
+            )
         if act == "clear":
             cleared = len(pinned_skills)
             pinned_skills.clear()
-            return _json({"cleared": cleared, "pinned_skills": []})
-        if act in ("pin", "unpin"):
+            return _json(
+                {
+                    "cleared": cleared,
+                    "pinned_skills": [],
+                    "persistent_skills": get_active_persistent_skills(cfg, effective_cwd),
+                }
+            )
+
+        if act in ("persist", "unpersist", "pin", "unpin"):
             if not name:
                 return _json({"error": f"Parameter 'name' is required for action={act!r}."})
+
+            if act == "persist" or (act == "pin" and scope in ("project", "global")):
+                try:
+                    loaded = index.load_skill(name, include_references=False, outline=True)
+                except KeyError as exc:
+                    return _json({"error": str(exc), "suggestions": index.search_skills(name, limit=5)})
+                target_scope = scope if scope in ("project", "global") else "project"
+                try:
+                    p_res = persist_skill(
+                        cfg,
+                        name,
+                        scope=target_scope,
+                        cwd=effective_cwd,
+                        reason=reason,
+                    )
+                except ValueError as exc:
+                    return _json({"error": str(exc)})
+                pinned_skills[name] = {
+                    "name": name,
+                    "path": loaded["path"],
+                    "reason": reason,
+                    "pinned_at": time.time(),
+                }
+                return _json(
+                    {
+                        "persisted": name,
+                        "scope": target_scope,
+                        "key": p_res["key"],
+                        "pinned_skills": list(pinned_skills.values()),
+                        "persistent_skills": p_res["persistent_skills"],
+                    }
+                )
+
+            if act == "unpersist" or (act == "unpin" and scope in ("project", "global", "all")):
+                unp_scope = scope if scope in ("project", "global", "all") else "all"
+                u_res = unpersist_skill(cfg, name, scope=unp_scope, cwd=effective_cwd)
+                pinned_removed = pinned_skills.pop(name, None) is not None
+                return _json(
+                    {
+                        "removed": u_res["removed"] or pinned_removed,
+                        "pinned_skills": list(pinned_skills.values()),
+                        "persistent_skills": u_res["persistent_skills"],
+                    }
+                )
+
             if act == "pin":
                 try:
-                    loaded = index.load_skill(name, include_references=False)
+                    loaded = index.load_skill(name, include_references=False, outline=True)
                 except KeyError as exc:
                     return _json({"error": str(exc), "suggestions": index.search_skills(name, limit=5)})
                 pinned_skills[name] = {
@@ -207,9 +301,18 @@ def create_server(config: GatewayConfig | None = None) -> MCPServer:
                     "pinned_at": time.time(),
                 }
                 return _json({"pinned": name, "pinned_skills": list(pinned_skills.values())})
+
             removed = pinned_skills.pop(name, None) is not None
             return _json({"removed": removed, "pinned_skills": list(pinned_skills.values())})
-        return _json({"error": f"Unsupported action {action!r}. Use 'list', 'pin', 'unpin', or 'clear'."})
+
+        return _json(
+            {
+                "error": (
+                    f"Unsupported action {action!r}. "
+                    "Use 'list', 'pin', 'unpin', 'clear', 'persist', or 'unpersist'."
+                )
+            }
+        )
 
     @mcp.tool(
         name="list_mcp_tools",
@@ -497,6 +600,7 @@ def create_server(config: GatewayConfig | None = None) -> MCPServer:
                 "detected_profiles": detected_profiles,
                 "warm_connections": pool.warm_servers(),
                 "pinned_skills": list(pinned_skills.values()),
+                "persistent_skills": get_active_persistent_skills(cfg, effective_cwd),
                 "spill_dir": str(spill_dir),
                 "in_scope_mcps": {
                     name: {

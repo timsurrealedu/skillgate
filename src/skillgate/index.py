@@ -13,6 +13,8 @@ from typing import Any
 from .config import GatewayConfig
 from .scope import resolve_mcp_scope
 
+DEFAULT_MAX_SKILL_CHARS = 16_000
+
 STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "do",
     "for", "from", "get", "how", "i", "if", "in", "into", "is", "it", "its",
@@ -79,6 +81,7 @@ DOMAIN_ALIASES: dict[str, str] = {
     "android-dev": "android kotlin compose gradle mobile app",
     "mcp-builder": "mcp model context protocol server fastmcp tool schema",
     "icm-architect": "icm interpretable context methodology folder structure workspace pipeline numbered folders context md agents md stages",
+    "graphify": "graphify knowledge graph codebase architecture god nodes blast radius call graph query path explain",
 }
 
 DEFAULT_DOMAIN_DEFAULTS: dict[str, dict[str, Any]] = {
@@ -141,6 +144,13 @@ DEFAULT_DOMAIN_DEFAULTS: dict[str, dict[str, Any]] = {
         "siblings": ["expo-project-structure", "golang-project-layout"],
         "yield_keywords": ["expo", "golang", "go project"],
         "note": "Default ICM folder-structure skill for multi-stage agent workspaces.",
+    },
+    "codebase_graph": {
+        "skill": "graphify",
+        "strong_triggers": ["graphify", "knowledge graph", "god nodes", "blast radius"],
+        "siblings": ["improve-codebase-architecture", "codebase-design", "audit-context-building"],
+        "yield_keywords": ["improve-codebase-architecture", "codebase-design", "audit-context-building"],
+        "note": "Default codebase knowledge-graph skill. Use graphify query first whenever graphify-out/graph.json exists.",
     },
 }
 
@@ -648,7 +658,13 @@ class SkillGateIndex:
         results.sort(key=lambda x: (-x["score"], x["server"], x.get("tool", "")))
         return results[:limit]
 
-    def load_skill(self, name: str, include_references: bool = False) -> dict[str, Any]:
+    def load_skill(
+        self,
+        name: str,
+        include_references: bool = False,
+        max_chars: int = DEFAULT_MAX_SKILL_CHARS,
+        outline: bool = False,
+    ) -> dict[str, Any]:
         self.ensure_skills_fresh()
         with self._connect() as con:
             row = con.execute("SELECT * FROM skills WHERE name = ?", (name,)).fetchone()
@@ -667,14 +683,39 @@ class SkillGateIndex:
                     if child.is_file():
                         resources.append(child.relative_to(base_dir).as_posix())
 
+        toc = [
+            f"L{idx}: {line.strip()}"
+            for idx, line in enumerate(content.splitlines(), start=1)
+            if re.match(r"^#{1,3}\s+", line)
+        ][:80]
+
         result: dict[str, Any] = {
             "name": row["name"],
             "status": row["status"],
             "path": str(skill_md),
             "base_dir": str(base_dir),
             "resources": resources[:50],
-            "content": content,
+            "total_chars": len(content),
         }
+        if outline:
+            result["outline"] = True
+            result["truncated"] = False
+            result["headings"] = toc
+            result["hint"] = (
+                "Pass outline=False (or read specific line ranges from path) to load full instructions."
+            )
+        elif max_chars > 0 and len(content) > max_chars:
+            result["truncated"] = True
+            result["content"] = content[:max_chars]
+            result["headings"] = toc
+            result["hint"] = (
+                "SKILL.md exceeds max_chars. Read specific sections from path using line numbers "
+                "in headings, or call load_skill(name, max_chars=0) for full text."
+            )
+        else:
+            result["truncated"] = False
+            result["content"] = content
+
         if include_references and resources:
             refs: dict[str, str] = {}
             for rel in resources[:8]:
