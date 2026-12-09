@@ -5,7 +5,7 @@ description: Unified lazy router for all installed skills (active + optional) an
 
 # SkillGate Router
 
-Use the `skillgate` MCP server as a single gateway instead of loading hundreds of skills or heavy MCP tool schemas upfront:
+Use the `skillgate` MCP server as your single startup gateway instead of attaching dozens of MCPs or loading hundreds of skills upfront (all global and project-scoped MCPs load lazily through `skillgate`):
 
 1. **Discover first:** Call `search_capabilities(query=..., cwd=<workspace_path>)`. Always pass `cwd` so project-scoped MCPs (`.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, or configured project roots) resolve automatically across Antigravity, DSH, Reasonix, Claude, Codex, Zed, and Kiro. When `search_capabilities` marks a skill with `default_for_domain` (e.g. `raea` for video, `earshot` for audio, or your configured UI default), load that default unless the user explicitly requested a different sibling skill.
 2. **Load skill on demand (with size guard & 2-scope persistence):**

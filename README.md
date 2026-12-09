@@ -13,7 +13,7 @@
 
 ## Why `skillgate`?
 
-1. **Eliminates startup context bloat and catalog truncation:** Loading 100–500+ skill descriptions into every prompt wastes context and hits harness catalog limits (e.g. 50 KB). With `skillgate`, harnesses keep only `skillgate` and `use` (`/use <skill>`) active at startup while all domain skills stay in `skills-optional/` and load on demand.
+1. **Eliminates startup context bloat and catalog truncation:** Loading 100–500+ skill descriptions and eager MCP tool schemas into every prompt wastes context, hits harness catalog limits (e.g. 50 KB), and crowds smaller 32K-context models. With `skillgate`, harnesses attach **only `skillgate` directly** (1 MCP server, 9 tools) and keep only `skillgate` + `use` (`/use <skill>`) active at startup while all domain skills and downstream MCPs load lazily on demand.
 2. **Progressive MCP tool disclosure (`menu -> schema -> call`):** Instead of serializing full JSON schemas for every tool on a 200-tool server upfront, `list_mcp_tools` returns compact `name` + 1-line summaries by default, and `get_mcp_tool_schema` fetches `inputSchema` only for the tools you select.
 3. **Output and skill size guards:** Oversized `call_mcp_tool` and `read_mcp_resource` payloads (`>12,000` chars) automatically spill to disk with a head/tail preview (`saved_path`) for `grep`/`head`/`jq` inspection. Large `SKILL.md` files (`>16,000` chars) truncate cleanly with a line-numbered Markdown heading TOC (`outline=True` for TOC-only).
 4. **Project-scoped MCPs on global-only harnesses:** Resolves project-local `.mcp.json`, `.codex/config.toml`, `.zed/settings.json`, configured project roots, and mutually-exclusive engine/domain profiles from `cwd` (plus running editor detection on Windows) so global-only harnesses (Antigravity, DSH, Reasonix) get automatic project scoping.
@@ -126,9 +126,9 @@ See [`examples/config.example.json`](examples/config.example.json) and [`example
 }
 ```
 
-### 2. Wire `skillgate` Into Your Harnesses
+### 2. Wire `skillgate` Into Your Harnesses (Single-Gateway Pattern)
 
-Register `skillgate` in your harness MCP configuration (`~/.claude.json`, `~/.codex/config.toml`, `~/.gemini/config/mcp_config.json`, `~/.config/zed/settings.json`, etc.):
+For lowest startup token usage (recommended), attach **only `skillgate`** directly in your harness MCP configuration (`~/.claude.json`, `~/.codex/config.toml`, `~/.gemini/config/mcp_config.json`, `~/.config/opencode/opencode.json` / `opencode.jsonc`, `~/.config/zed/settings.json`, etc.) and keep all other global and project MCPs inside `mcp-catalog.json` or per-repo `.mcp.json` files:
 
 ```json
 {
@@ -147,6 +147,7 @@ Copy [`skill/skillgate/SKILL.md`](skill/skillgate/SKILL.md) and [`skill/use/SKIL
 | :--- | :---: | :---: |
 | **Claude Code** | `.mcp.json` | ✅ |
 | **Codex CLI** | `.codex/config.toml` | ✅ |
+| **OpenCode** | `opencode.json` / `opencode.jsonc` | ✅ |
 | **Zed** | `.zed/settings.json` | ✅ |
 | **Kiro** | `.mcp.json` | ✅ |
 | **Antigravity (AGY)** | Global-only | ✅ |
